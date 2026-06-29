@@ -1,0 +1,28 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    libpq-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements.txt . 2>/dev/null || echo "requirements.txt not found in agent"
+
+# Install dependencies if requirements.txt exists
+RUN if [ -f requirements.txt ]; then \
+    pip install --upgrade pip && \
+    pip install -r requirements.txt; \
+    fi
+
+# Copy application
+COPY . .
+
+# Create logs directory
+RUN mkdir -p logs
+
+# Default command (override in docker-compose)
+CMD ["python", "-m", "main"]
